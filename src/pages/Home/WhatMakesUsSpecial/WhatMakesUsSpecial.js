@@ -1,3 +1,5 @@
+import { DottedGlobe } from './DottedGlobe.js';
+
 const clamp = (v, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 
 export default {
@@ -50,41 +52,21 @@ export default {
     };
   },
 
-  computed: {
-    // Dotted hemisphere for the decorative tile
-    dots() {
-      const out = [];
-      const rows = 11;
-      for (let i = 0; i < rows; i++) {
-        const lat = (i / (rows - 1)) * (Math.PI / 2) * 0.96;
-        const count = Math.max(6, Math.round(26 * Math.cos(lat)));
-        for (let j = 0; j < count; j++) {
-          const lon = (j / count) * Math.PI * 2;
-          const x = Math.cos(lat) * Math.sin(lon);
-          const z = Math.cos(lat) * Math.cos(lon);
-          if (z < -0.1) continue; // keep the front face only
-          out.push({
-            x: +(x * 80).toFixed(2),
-            y: +(80 - Math.sin(lat) * 150).toFixed(2),
-            r: +(0.8 + z * 1.4).toFixed(2),
-          });
-        }
-      }
-      return out;
-    },
-  },
-
   mounted() {
     this._raf = 0;
     this.updateScroll();
     window.addEventListener('scroll', this.onScroll, { passive: true });
     window.addEventListener('resize', this.onScroll);
+
+    // dotted globe in the decorative tile
+    if (this.$refs.globe) this._globe = new DottedGlobe(this.$refs.globe);
   },
 
   beforeUnmount() {
     window.removeEventListener('scroll', this.onScroll);
     window.removeEventListener('resize', this.onScroll);
     if (this._raf) cancelAnimationFrame(this._raf);
+    if (this._globe) this._globe.destroy();
   },
 
   methods: {

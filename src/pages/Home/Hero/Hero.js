@@ -11,7 +11,7 @@ export const heroContent = {
 // 5 columns, 2 images each. "offset" pushes the column down (staggered look)
 export const heroColumns = [
   { offset: 0, images: [
-    { src: u('photo-1791238169484-3a168bad2b97'), alt: 'Skincare cream jar', h: 'tall' },
+    { src: u('photo-1610664921890-ebad05086414'), alt: 'Skincare cream jar', h: 'tall' },
     { src: u('photo-1793131673140-6141e362d35f'), alt: 'Woman with sunglasses', h: 'tall' }
   ]},
   { offset: 4.5, images: [
@@ -23,11 +23,11 @@ export const heroColumns = [
     { src: u('photo-1792264656228-a25b165990b2'), alt: 'Man in vintage shirt', h: 'tall' }
   ]},
   { offset: 4.5, images: [
-    { src: u('photo-1792963762769-7b739ebf8ee4'), alt: 'Man in pink with sunglasses', h: 'tall' },
+    { src: u('photo-1655077029141-1d58148ec14b'), alt: 'Man in pink with sunglasses', h: 'tall' },
     { src: u('photo-1792815037203-bdd14b255d98'), alt: 'Outdoor drink', h: 'tall' }
   ]},
   { offset: 0, images: [
-    { src: u('photo-1714163400262-159571dafbda'), alt: 'Woman on the beach', h: 'tall' },
+    { src: u('photo-1614312385003-dcea7b8b6ab6'), alt: 'Woman on the beach', h: 'tall' },
     { src: u('photo-1680775542490-d0db42ef17a5'), alt: 'Intense portrait', h: 'tall' }
   ]}
 ]

@@ -1,25 +1,72 @@
 /* tall section = scroll distance used to "scrub" the typing */
 #typewriter {
   --fly: 0;                    /* 0 → 1 over the scroll pass, set by TypeWriter.vue */
+  --space-1: #000000;          /* dark green, top and bottom */
+  --space-2: #000000;          /* lighter green, middle */
+  --space-glow: rgba(65, 64, 64, 0.5);
+
   position: relative;
-  height: 180vh;
-  background: var(--bg);
+  height: 220vh;               /* 100vh pinned screen + 120vh of scroll distance */
+  /* deep green night sky that fades into the page colour at both ends */
+  background:
+    linear-gradient(
+      to bottom,
+      var(--bg) 0%,
+      var(--space-1) 20%,
+      var(--space-2) 52%,
+      var(--space-1) 80%,
+      var(--bg) 100%
+    );
 }
 
 /* text stays pinned in the middle of the screen while you scroll */
 #typewriter .pin {
   position: sticky;
   top: 0;
-  height: 60vh;
+  height: 100vh;               /* full screen, so the text sits in the true middle */
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 0 var(--pad-x);
 }
 
+/* ---------- Stars ---------- */
+.stars {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.star {
+  position: absolute;
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--o, 0.5);
+  animation: twinkle 5s ease-in-out infinite;
+}
+.star.bright {
+  box-shadow: 0 0 6px 1px rgba(255, 255, 255, 0.55);
+}
+@keyframes twinkle {
+  0%, 100% { opacity: var(--o, 0.5); }
+  50%      { opacity: calc(var(--o, 0.5) * 0.25); }
+}
+
+/* soft glow behind the text, stays with the pinned text */
+.space-glow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: radial-gradient(ellipse 52% 48% at 50% 50%, var(--space-glow) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
 .typewriter {
   position: relative;
-  z-index: 1;                  /* text always above the flying logo */
+  z-index: 1;                  /* text sits between the far and near side of the orbit */
   width: 100%;
   max-width: 62rem;
   margin: 0 auto;
@@ -64,39 +111,54 @@
   white-space: nowrap;
 }
 
-/* ---------- Flying logo ----------
-   Flies from the bottom-left, above the text, to the top-right, tied to scroll.
-   The logo's nose points up-right (about 35°), the path rises about 15°,
-   so it is tilted 20° clockwise to fly nose-first along the path. */
-.fly-logo {
-  --logo: clamp(72px, 11vw, 170px);   /* logo size */
+/* ---------- Orbit rings ---------- */
+.orbit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  z-index: 0;
+  pointer-events: none;
+  opacity: min(1, calc(0.25 + var(--fly) * 6));   /* fades in as the section enters */
+}
+.orbit ellipse {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.13);
+  stroke-width: 1;
+}
+.orbit ellipse.inner {
+  stroke: rgba(214, 184, 150, 0.32);              /* warm tint, like the reference */
+}
+
+/* ---------- Rocket (drawn in code) ----------
+   TypeWriter.vue sets --fx / --fy (position), --fr (rotation), --fs (size scale)
+   and --fo (opacity) on every frame; z-index flips between behind and in front of the text. */
+.rocket {
+  --size: clamp(34px, 4vw, 60px);    /* rocket length */
+  --fx: -200px;
+  --fy: 0px;
+  --fr: 0deg;
+  --fs: 1;
+  --fo: 0;
 
   position: absolute;
   left: 0;
-  top: 50%;
+  top: 0;
   z-index: 0;
-  width: var(--logo);
-  height: auto;
-  margin-top: calc(var(--logo) * -0.38);
+  display: block;
+  width: var(--size);
+  aspect-ratio: 2 / 1;
   pointer-events: none;
-  user-select: none;
-  -webkit-user-drag: none;
   will-change: transform, opacity;
 
-  /* x: -20vw → 112vw   y: +6vw → -30vw   (all in vw so the angle stays the same on every screen) */
-  transform:
-    translate(
-      calc(-20vw + var(--fly) * 132vw),
-      calc(6vw - var(--fly) * 36vw)
-    )
-    rotate(20deg);
+  transform: translate(calc(var(--fx) - 50%), calc(var(--fy) - 50%)) rotate(var(--fr)) scale(var(--fs));
+  opacity: var(--fo);
 
-  /* fades in at the start and out at the end */
-  opacity: min(1, calc(var(--fly) * 8), calc((1 - var(--fly)) * 8));
-
-  filter: drop-shadow(0 0 22px rgba(255, 255, 255, 0.28));
+  filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.35));
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fly-logo { display: none; }
+  .star { animation: none; }
+  .rocket { opacity: 0.9; }
 }

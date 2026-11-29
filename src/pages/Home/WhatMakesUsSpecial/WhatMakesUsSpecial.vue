@@ -24,17 +24,9 @@
         </div>
       </article>
 
-      <!-- Decorative tile -->
+      <!-- Decorative tile: dotted globe -->
       <div class="special-card special-visual area-d" aria-hidden="true">
-        <svg viewBox="-100 -100 200 200" class="special-sphere">
-          <circle
-            v-for="(d, i) in dots"
-            :key="i"
-            :cx="d.x"
-            :cy="d.y"
-            :r="d.r"
-          />
-        </svg>
+        <canvas ref="globe" class="special-globe"></canvas>
       </div>
     </div>
   </section>

@@ -90,13 +90,6 @@ const year = new Date().getFullYear()
       <p class="footer-tagline">
         {{ content.tagline }}
       </p>
-
-      <span
-        class="footer-plus"
-        aria-hidden="true"
-      >
-        +
-      </span>
     </div>
   </footer>
 </template>
