@@ -1,0 +1,136 @@
+/* Built on the same tokens and sizes as the FAQ section. */
+.roles {
+  --o-bg: var(--bg, #060403);
+  --o-glow: #363636;
+  --o-panel: rgba(255, 255, 255, 0.025);
+  --o-card: #131416;
+  --o-line: rgba(255, 255, 255, 0.07);
+  --o-px: var(--pad-x, 5vw);
+  --o-py: var(--pad-y, 3rem);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: var(--o-py) var(--o-px) 8rem;
+  background:
+    radial-gradient(ellipse 45% 55% at 50% 70%, var(--o-glow) 0%, transparent 70%),
+    var(--o-bg);
+  color: #fff;
+}
+
+/* ---------- Title (centered) ---------- */
+.roles-title {
+  max-width: 12ch;
+  margin-bottom: clamp(2.5rem, 6vw, 4.5rem);
+  font-weight: 300;
+  font-size: clamp(2.4rem, 4.2vw, 4.6rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+/* ---------- Empty state: framed panel + card, like the FAQ ---------- */
+.roles-panel {
+  width: 100%;
+  max-width: 46rem;
+  padding: 1rem;
+  background: var(--o-panel);
+  border: 1px solid var(--o-line);
+  border-radius: 2rem;
+}
+
+.roles-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1.2rem, 4vw, 3rem);
+  background: var(--o-card);
+  border: 1px solid var(--o-line);
+  border-radius: 1.4rem;
+}
+
+.roles-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1rem;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--o-line);
+  border-radius: 999px;
+  color: var(--muted, #8b8782);
+  font-size: 0.72rem;
+}
+.roles-dot { width: 0.45rem; height: 0.45rem; border-radius: 50%; background: #d8c6ff; }
+
+.roles-heading {
+  max-width: 24ch;
+  margin-top: 1.6rem;
+  font-weight: 300;
+  font-size: clamp(1.4rem, 2.4vw, 2.4rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.roles-text {
+  max-width: 34rem;
+  margin-top: 1.2rem;
+  font-size: 0.83rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.roles-mail {
+  color: #fff;
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+  transition: border-color 0.25s ease;
+}
+.roles-mail:hover { border-color: #fff; }
+.roles-mail:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+/* ---------- Role list (when roles exist) ---------- */
+.roles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  width: 100%;
+  max-width: 46rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.roles-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: clamp(1.2rem, 2vw, 2rem);
+  background: var(--o-card);
+  border: 1px solid var(--o-line);
+  border-radius: 1.4rem;
+  color: #fff;
+  text-align: left;
+  text-decoration: none;
+  transition: background 0.3s ease;
+}
+.roles-item:hover { background: #17181b; }
+.roles-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.5); outline-offset: 2px; }
+.roles-item-title { font-weight: 300; font-size: clamp(1rem, 1.5vw, 1.6rem); letter-spacing: -0.01em; }
+.roles-item-meta { font-size: 0.72rem; color: var(--muted, #8b8782); }
+
+/* ---------- Responsive (same breakpoints as About / FAQ) ---------- */
+@media (max-width: 900px) {
+  .roles-title { max-width: none; }
+}
+@media (max-width: 520px) {
+  .roles { padding-bottom: 6rem; }
+  .roles-panel { padding: 0.7rem; border-radius: 1.4rem; }
+  .roles-item { flex-direction: column; align-items: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .roles-mail, .roles-item { transition: none; }
+}

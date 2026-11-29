@@ -46,7 +46,7 @@
   border-radius: 999px;
   transition: transform 0.2s, background 0.2s;
 }
-.hero-cta:hover { background: #d8c6ff; transform: translateY(-2px); }
+.hero-cta:hover { background: #d1d1d1; transform: translateY(-2px); }
 
 /* ---------- Image grid ---------- */
 .hero-grid {

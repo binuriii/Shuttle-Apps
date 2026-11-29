@@ -1,0 +1,112 @@
+.career-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: calc(var(--pad-y) + 3rem) var(--pad-x) 0;
+  background: var(--bg);
+  color: var(--text, #fff);
+  text-align: center;
+}
+
+/* grid lines, fading out away from the top-centre */
+.career-hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: 150px 150px;
+  background-position: center top;
+  -webkit-mask-image: radial-gradient(ellipse 80% 90% at 50% 0%, #000 25%, transparent 80%);
+          mask-image: radial-gradient(ellipse 80% 90% at 50% 0%, #000 25%, transparent 80%);
+}
+
+/* soft light from the top edge */
+.career-hero-glow {
+  position: absolute;
+  top: -35%;
+  left: 50%;
+  z-index: -1;
+  width: min(900px, 120vw);
+  height: 70%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.22), transparent 65%);
+  filter: blur(40px);
+  pointer-events: none;
+}
+
+.career-hero-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding-top: var(--pad-y);
+  padding-bottom: 10rem;
+  animation: career-hero-in 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.career-hero-title {
+  padding-top: 10vh;
+  font-weight: 500;
+  font-size: clamp(3.4rem, 4.8vw, 4.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  max-width: 18ch;
+  text-wrap: balance;
+  /* gradient text, kept from the original design */
+  background: linear-gradient(180deg, #ffffff 35%, #8d8d94 100%);
+  -webkit-background-clip: text;
+          background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.career-hero-subtitle {
+  max-width: 34rem;
+  margin-top: 1.6rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.career-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 1.5rem;
+  padding: 0.7rem 2rem;
+  background: #ffffff;
+  color: #000;
+  font-size: 0.83rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 999px;
+  transition: transform 0.2s, background 0.2s;
+}
+.career-hero-cta:hover { background: #d1d1d1; transform: translateY(-2px); }
+.career-hero-cta:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.career-hero-cta svg { transition: transform 0.2s; }
+.career-hero-cta:hover svg { transform: translateX(3px); }
+
+@keyframes career-hero-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- Responsive (same breakpoints as the Home hero) ---------- */
+@media (max-width: 900px) {
+  .career-hero-subtitle { font-size: 0.75rem; }
+  .career-hero-grid { background-size: 90px 90px; }
+}
+@media (max-width: 520px) {
+  .career-hero-title { font-size: 1.7rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-hero-inner { animation: none; }
+  .career-hero-cta, .career-hero-cta svg { transition: none; }
+}

@@ -1,37 +1,36 @@
 // SiteHeader.js — content + scroll-spy / mobile menu logic
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch, nextTick } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 
 /* ---------- Copy: edit freely ----------
-   Each nav item scrolls to the element whose id matches `id`.
-   Make sure your sections have these ids:
-     <section id="about">  <section id="apps">  <section id="special">
-     <section id="faq">    <section id="careers"> */
+   A nav item is one of:
+     { label, id }  -> scrolls to the section with that id on the home page
+                       (from other pages it goes to "/#id")
+     { label, to }  -> opens another page, e.g. '/career' */
 export const siteHeaderContent = {
   brand: {
     label: 'Shuttle Apps',
     href: '#top',
-    // Your logo file, placed in  public/assests/  (change the file name to match yours).
-    // If the file is missing, the header falls back to the placeholder mark + label.
     logo: `${import.meta.env.BASE_URL}assests/Logo.png`,
     logoAlt: 'Shuttle Apps',
-    showLabel: true,  // true = show "Shuttle Apps" next to the logo image
+    showLabel: true,
   },
   nav: [
     { label: 'About', id: 'about' },
     { label: 'What makes us special', id: 'special' },
     { label: 'Apps', id: 'showcase' },
     { label: 'FAQ', id: 'faq' },
-    { label: 'Careers', id: 'careers' },
+    { label: 'Careers', to: '/career' }, // inner page
   ],
-  cta: { label: 'Get in touch', href: '#' }, // set a real link (mailto:, contact page...)
+  cta: { label: 'Get in touch', href: '#' },
 }
 
 const MOBILE_QUERY = '(max-width: 1100px)'
 
-/**
- * @param getOpts () => ({ nav })
- */
 export function useSiteHeader(getOpts) {
+  const router = useRouter()
+  const route = useRoute()
+
   const active = ref(null)     // id of the section currently in view
   const menuOpen = ref(false)  // mobile menu
 
@@ -41,16 +40,24 @@ export function useSiteHeader(getOpts) {
 
   const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  /* ----- Scroll spy -----
-     Looks the sections up on every update (not once at mount), so sections that
-     render later or are wrapped in other components are still found.
-     A section is active while it covers the middle of the viewport. */
+  /* ----- Link target (works with the router base + without JS) ----- */
+  const hrefFor = (item) =>
+    item.to
+      ? router.resolve(item.to).href
+      : router.resolve({ path: '/', hash: `#${item.id}` }).href
+
+  /* ----- Is this nav item the current one? ----- */
+  const isActive = (item) =>
+    item.to ? route.path === item.to : active.value === item.id
+
+  /* ----- Scroll spy (section items only) ----- */
   const update = () => {
     raf = 0
     const mid = window.innerHeight * 0.5
     let best = null
     let bestTop = -Infinity
     getOpts().nav.forEach(({ id }) => {
+      if (!id) return
       const el = document.getElementById(id)
       if (!el) return
       const r = el.getBoundingClientRect()
@@ -64,19 +71,39 @@ export function useSiteHeader(getOpts) {
 
   const onScroll = () => { if (!raf) raf = requestAnimationFrame(update) }
 
-  /* ----- Smooth scroll to a section (falls back to the normal #hash jump) ----- */
-  const goTo = (e, id) => {
-    const el = id ? document.getElementById(id) : null
+  /* ----- Click on a nav item ----- */
+  const goTo = (e, item) => {
     menuOpen.value = false
-    if (!el) return
+
+    // page link -> router
+    if (item.to) {
+      e.preventDefault()
+      router.push(item.to)
+      return
+    }
+
+    // section on this page -> smooth scroll
+    const el = document.getElementById(item.id)
+    if (el) {
+      e.preventDefault()
+      el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
+      active.value = item.id
+      return
+    }
+
+    // section lives on the home page but we're on another page -> go there
     e.preventDefault()
-    el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' })
-    active.value = id
+    router.push({ path: '/', hash: `#${item.id}` })
   }
 
+  /* ----- Logo: top of home page, or back to home from an inner page ----- */
   const goTop = (e) => {
     menuOpen.value = false
     e.preventDefault()
+    if (route.path !== '/') {
+      router.push('/')
+      return
+    }
     window.scrollTo({ top: 0, behavior: reduced() ? 'auto' : 'smooth' })
   }
 
@@ -86,14 +113,19 @@ export function useSiteHeader(getOpts) {
   const onKey = (e) => { if (e.key === 'Escape') closeMenu() }
   const onMq = (e) => { if (!e.matches) closeMenu() }
 
-  /* lock page scroll while the mobile menu is open */
   watch(menuOpen, (open) => {
     document.documentElement.style.overflow = open ? 'hidden' : ''
   })
 
+  // new page rendered -> re-check which section is in view
+  watch(() => route.fullPath, () => {
+    active.value = null
+    nextTick(update)
+    timers.push(setTimeout(update, 400))
+  })
+
   onMounted(() => {
     update()
-    // run again shortly after load, in case sections render late
     timers.push(setTimeout(update, 400), setTimeout(update, 1500))
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onScroll)
@@ -114,5 +146,5 @@ export function useSiteHeader(getOpts) {
     document.documentElement.style.overflow = ''
   })
 
-  return { active, menuOpen, goTo, goTop, toggleMenu, closeMenu }
+  return { active, menuOpen, goTo, goTop, toggleMenu, closeMenu, hrefFor, isActive }
 }

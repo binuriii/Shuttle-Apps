@@ -7,11 +7,10 @@ const props = defineProps({
   content: { type: Object, default: () => siteHeaderContent },
 })
 
-const { active, menuOpen, goTo, goTop, toggleMenu } = useSiteHeader(
+const { menuOpen, goTo, goTop, toggleMenu, hrefFor, isActive } = useSiteHeader(
   () => ({ nav: props.content.nav }),
 )
 
-// if the logo image can't be loaded, show the placeholder mark + text instead
 const logoFailed = ref(false)
 </script>
 
@@ -53,13 +52,13 @@ const logoFailed = ref(false)
       <!-- Center nav (desktop) -->
       <nav class="site-header-nav" aria-label="Main">
         <ul class="site-header-list">
-          <li v-for="item in content.nav" :key="item.id">
+          <li v-for="item in content.nav" :key="item.id || item.to">
             <a
               class="site-header-link"
-              :class="{ 'is-active': active === item.id }"
-              :href="`#${item.id}`"
-              :aria-current="active === item.id ? 'true' : null"
-              @click="goTo($event, item.id)"
+              :class="{ 'is-active': isActive(item) }"
+              :href="hrefFor(item)"
+              :aria-current="isActive(item) ? 'true' : null"
+              @click="goTo($event, item)"
             >
               {{ item.label }}
             </a>
@@ -96,13 +95,13 @@ const logoFailed = ref(false)
     <!-- Mobile panel -->
     <div id="site-header-panel" class="site-header-panel" :class="{ 'is-open': menuOpen }">
       <ul class="site-header-list">
-        <li v-for="item in content.nav" :key="item.id">
+        <li v-for="item in content.nav" :key="item.id || item.to">
           <a
             class="site-header-link"
-            :class="{ 'is-active': active === item.id }"
-            :href="`#${item.id}`"
+            :class="{ 'is-active': isActive(item) }"
+            :href="hrefFor(item)"
             :tabindex="menuOpen ? 0 : -1"
-            @click="goTo($event, item.id)"
+            @click="goTo($event, item)"
           >
             {{ item.label }}
           </a>
