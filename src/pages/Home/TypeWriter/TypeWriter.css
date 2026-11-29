@@ -6,7 +6,8 @@
   --space-glow: rgba(65, 64, 64, 0.5);
 
   position: relative;
-  height: 220vh;               /* 100vh pinned screen + 120vh of scroll distance */
+  height: 180vh;          /* was 220vh: 100vh pinned screen + 80vh of scroll */
+  margin-bottom: -13vh;               /* 100vh pinned screen + 120vh of scroll distance */
   /* deep green night sky that fades into the page colour at both ends */
   background:
     linear-gradient(

@@ -1,6 +1,11 @@
 .hero {
+  /* bottom fade: tune these three to taste */
+  --fade-blur: 12px;     /* how soft the blurred edge is */
+  --fade-blur-h: 22vh;   /* height of the blurred zone */
+  --fade-color-h: 20vh;  /* height of the colour fade into the page */
+
   position: relative;
-  height: 115vh;
+  height: 125vh;         /* was 115vh: a little taller so the second row shows above the fade */
   min-height: 640px;
   overflow: hidden;
   padding: calc(var(--pad-y) + 3rem) var(--pad-x) 0;
@@ -69,29 +74,51 @@
 
 .hero-col:nth-child(3) .hero-card:first-child { aspect-ratio: 1 / 1.05; }
 
-/* ---------- Second row: dimmed, like the reference ---------- */
+/* ---------- Second row: slightly dimmed (lighter than before so it stays visible) ---------- */
 .hero-card:nth-child(2)::after {
   content: '';
   position: absolute;
   inset: 0;
   background: #000;
-  opacity: var(--dim, 0.55);
+  opacity: var(--dim, 0.3);
   pointer-events: none;
 }
 .hero-col:nth-child(1) .hero-card:nth-child(2),
-.hero-col:nth-child(5) .hero-card:nth-child(2) { --dim: 0.3; }
+.hero-col:nth-child(5) .hero-card:nth-child(2) { --dim: 0.15; }
 .hero-col:nth-child(2) .hero-card:nth-child(2),
-.hero-col:nth-child(3) .hero-card:nth-child(2) { --dim: 0.65; }
-.hero-col:nth-child(4) .hero-card:nth-child(2) { --dim: 0.45; }
+.hero-col:nth-child(3) .hero-card:nth-child(2) { --dim: 0.35; }
+.hero-col:nth-child(4) .hero-card:nth-child(2) { --dim: 0.25; }
 
-/* soft fade at the bottom of the hero */
+/* ---------- Blurry fade at the bottom of the hero ---------- */
+.hero::before,
 .hero::after {
   content: '';
   position: absolute;
-  left: 0; right: 0; bottom: 0;
-  height: 18vh;
-  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, 0.55));
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;            /* above the image cards */
   pointer-events: none;
+}
+
+/* 1. blur, stronger toward the bottom edge */
+.hero::before {
+  height: var(--fade-blur-h);
+  -webkit-backdrop-filter: blur(var(--fade-blur));
+          backdrop-filter: blur(var(--fade-blur));
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 80%);
+          mask-image: linear-gradient(to bottom, transparent 0%, #000 80%);
+}
+
+/* 2. colour fade into the page background (only starts late, so images stay visible) */
+.hero::after {
+  height: var(--fade-color-h);
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--bg) 45%, transparent) 60%,
+    var(--bg) 100%
+  );
 }
 
 /* ---------- Responsive ---------- */
